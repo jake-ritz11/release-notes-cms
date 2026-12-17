@@ -17,6 +17,8 @@ export async function content(): Promise<ContentSource> {
       return fileSource();
     case "sanity":
       return (await import("@/sanity/source")).sanitySource();
+    case "contentful":
+      return (await import("@/contentful/source")).contentfulSource();
     default:
       throw new Error(`Unknown CONTENT_SOURCE "${process.env.CONTENT_SOURCE}"`);
   }

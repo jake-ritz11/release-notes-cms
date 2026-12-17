@@ -22,6 +22,8 @@ export type Release = {
   /** When the version was published to npm; null for the few versions npm no longer lists. */
   date: string | null;
   changes: Change[];
+  /** The CMS entry this came from, for click-to-edit tags in preview. Not set by the file source. */
+  entryId?: string;
 };
 
 /** "core" means changes with no surface tag: the CLI itself. */
