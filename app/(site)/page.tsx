@@ -1,11 +1,9 @@
+import { draftMode } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CHANGE_KINDS } from "@/lib/content";
-import { getReleases, getSurfaces } from "@/lib/data";
-import { applyFilters, readFilters } from "@/lib/filter";
+import { CHANGE_KINDS, hasFilters, readFilters } from "@/lib/content";
+import { getPage, getSurfaces } from "@/lib/data";
 import { ReleaseCard } from "@/components/ReleaseCard";
-
-const PER_PAGE = 12;
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -28,12 +26,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
 async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const filters = readFilters(params);
-  const [all, surfaces] = await Promise.all([getReleases(), getSurfaces()]);
-  const releases = applyFilters(all, filters);
-  const pages = Math.max(1, Math.ceil(releases.length / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, Number(params.page) || 1));
-  const shown = releases.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const changes = releases.reduce((n, r) => n + r.changes.length, 0);
+  const { isEnabled: draft } = await draftMode();
+  const [{ releases: shown, page, pages, total, changes }, surfaces] = await Promise.all([
+    getPage(filters, Number(params.page) || 1, draft),
+    getSurfaces(draft),
+  ]);
 
   const href = (p: number) => {
     const q = new URLSearchParams();
@@ -79,9 +76,9 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </form>
 
       <p className="summary" aria-live="polite">
-        {changes.toLocaleString("en-US")} changes in {releases.length.toLocaleString("en-US")} releases
+        {changes.toLocaleString("en-US")} changes in {total.toLocaleString("en-US")} releases
         {page > 1 || pages > 1 ? ` · page ${page} of ${pages}` : ""}
-        {(filters.kind || filters.surface || filters.q) && (
+        {hasFilters(filters) && (
           <>
             {" · "}
             <Link href="/">Clear filters</Link>

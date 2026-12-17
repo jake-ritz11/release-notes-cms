@@ -24,10 +24,21 @@ export type Release = {
   changes: Change[];
 };
 
+/** "core" means changes with no surface tag: the CLI itself. */
+export type Filters = { kind: ChangeKind | null; surface: string | null; q: string };
+
+/** One release in a filtered index: enough to sort and page without loading its changes. */
+export type IndexEntry = { version: string; date: string | null; matches: number };
+
+/** Read options every call takes. `draft` asks for unpublished edits, for preview. */
+export type ReadOptions = { draft?: boolean };
+
 export interface ContentSource {
   readonly name: string;
-  /** Releases newest first, with their changes. */
-  releases(): Promise<Release[]>;
-  release(version: string): Promise<Release | null>;
-  surfaces(): Promise<Surface[]>;
+  /** Every release with at least one change matching `filters`, in no particular order. */
+  index(filters: Filters, opts?: ReadOptions): Promise<IndexEntry[]>;
+  /** These releases with only their matching changes. */
+  releases(versions: string[], filters: Filters, opts?: ReadOptions): Promise<Release[]>;
+  release(version: string, opts?: ReadOptions): Promise<Release | null>;
+  surfaces(opts?: ReadOptions): Promise<Surface[]>;
 }

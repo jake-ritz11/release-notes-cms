@@ -1,10 +1,11 @@
+import { draftMode } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getRelease, getReleases } from "@/lib/data";
+import { getRelease, getVersions } from "@/lib/data";
 import { ReleaseCard } from "@/components/ReleaseCard";
 
 export async function generateStaticParams() {
-  return (await getReleases()).map((r) => ({ version: r.version }));
+  return (await getVersions()).map((version) => ({ version }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/releases/[version]">) {
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/releases/[version
 
 export default async function ReleasePage({ params }: PageProps<"/releases/[version]">) {
   const { version } = await params;
-  const release = await getRelease(version);
+  const release = await getRelease(version, (await draftMode()).isEnabled);
   if (!release) notFound();
   return (
     <main>
