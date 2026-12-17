@@ -1,6 +1,6 @@
 import { draftMode } from "next/headers";
 import { Suspense } from "react";
-import { VisualEditing } from "next-sanity/visual-editing";
+import { SanityPreview } from "@/components/SanityPreview";
 import { sourceName } from "@/lib/content";
 import "./globals.css";
 
@@ -16,7 +16,7 @@ async function DraftTools() {
           <button type="submit">Exit preview</button>
         </form>
       </div>
-      {sourceName() === "sanity" && <VisualEditing />}
+      {sourceName() === "sanity" && <SanityPreview />}
     </>
   );
 }

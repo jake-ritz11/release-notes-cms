@@ -10,7 +10,7 @@
     "content:fetch": "node scripts/fetch-changelog.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "import:sanity": "node --env-file-if-exists=.env.local scripts/import-sanity.ts",
-    "parity": "node --env-file-if-exists=.env.local scripts/parity.ts"
+    "parity": "tsx --env-file-if-exists=.env.local scripts/parity.ts"
   },
   "dependencies": {
     "@sanity/client": "^8.18.0",
@@ -28,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "type": "module"

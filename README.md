@@ -13,6 +13,21 @@ releases and changes, loaded into a headless CMS, and served by a Next.js site t
   baseline each CMS adapter is checked against.
 - `lib/data.ts`: cached reads, tagged `releases` so a CMS publish webhook can refresh them.
 
+## Sanity
+
+- `sanity/schemaTypes/`: a `release` document holds its `change` objects; `surface` is its own document. The
+  changelog has about 12,500 changes, past the free plan's 10,000 documents, so a change is not a document.
+- `sanity/source.ts`: the same reads in GROQ, filtering and counting inside the query.
+- `/studio`: the Studio, with Presentation: the live site beside the editor, click a note to edit it.
+- `npm run import:sanity` loads `data/releases.json`; `npm run parity -- sanity` checks 24 filter and page
+  cases against the file baseline.
+- Search matches the start of words split by the Unicode word rules (`Intl.Segmenter`), the way Sanity's
+  text index splits them, so both sources return the same notes.
+
+`.env.local` needs `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`
+(viewer, for drafts), `SANITY_API_WRITE_TOKEN` (editor, for the import), `SANITY_REVALIDATE_SECRET` and
+`CONTENT_SOURCE=sanity`.
+
 ## Run it
 
 ```bash

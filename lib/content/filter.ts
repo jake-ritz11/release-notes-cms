@@ -14,19 +14,24 @@ export function readFilters(params: Record<string, string | string[] | undefined
 
 export const hasFilters = (f: Filters) => Boolean(f.kind || f.surface || f.q);
 
-/** Search terms: letters, digits and a few code characters, lowercased. */
-export function terms(q: string): string[] {
-  return q.toLowerCase().match(/[a-z0-9_/.-]+/g) ?? [];
+const segmenter = new Intl.Segmenter("en", { granularity: "word" });
+
+/** Words by the Unicode word-boundary rules, lowercased: "core.worktree" is one word, "auto-compact" two. */
+export function words(text: string): string[] {
+  return [...segmenter.segment(text.toLowerCase())].filter((s) => s.isWordLike).map((s) => s.segment);
 }
 
+/** Search terms: the words of the query, split the same way as the notes. */
+export const terms = (q: string): string[] => words(q);
+
 /**
- * Search matches when every term starts a word in the note, the way a CMS text index matches
- * ("work" finds "worktree"). Kept the same in every source so results agree.
+ * Search matches when every term starts a word in the note ("work" finds "worktree"), the way a CMS
+ * text index matches. Words follow the Unicode boundary rules, as Sanity's index does, so results agree.
  */
-export function matches(c: Change, f: Filters, words = terms(f.q)): boolean {
+export function matches(c: Change, f: Filters, queryTerms = terms(f.q)): boolean {
   if (f.kind && c.kind !== f.kind) return false;
   if (f.surface && (f.surface === "core" ? c.surface : c.surface?.slug !== f.surface)) return false;
-  if (!words.length) return true;
-  const text = c.text.toLowerCase();
-  return words.every((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&")}`).test(text));
+  if (!queryTerms.length) return true;
+  const noteWords = words(c.text);
+  return queryTerms.every((t) => noteWords.some((w) => w.startsWith(t)));
 }

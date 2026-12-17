@@ -20,6 +20,10 @@ const CASES: Filters[] = [
   { kind: null, surface: null, q: "worktree" },
   { kind: "added", surface: null, q: "hook" },
   { kind: "fixed", surface: "windows", q: "path" },
+  { kind: null, surface: null, q: "/compact" },
+  { kind: null, surface: null, q: "auto-compact" },
+  { kind: null, surface: null, q: "settings.json" },
+  { kind: null, surface: null, q: "mcp server" },
 ];
 
 let failures = 0;
