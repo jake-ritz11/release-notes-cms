@@ -1,10 +1,7 @@
 import { matches, terms } from "./filter";
 import type { ContentSource, ReadOptions, Release, Surface } from "./types";
 
-/**
- * A source that loads every release and filters in the app. The file baseline works this way, and so
- * does Contentful: its changes sit in a JSON field, which its query API cannot filter or count inside.
- */
+/** A source that loads every release and filters in the app: the file baseline. */
 export function memorySource(name: string, load: (opts?: ReadOptions) => Promise<Release[]>): ContentSource {
   return {
     name,

@@ -10,11 +10,9 @@ const name = process.argv[2];
 const other: ContentSource =
   name === "sanity"
     ? (await import("../sanity/source.ts")).sanitySource()
-    : name === "contentful"
-      ? (await import("../contentful/source.ts")).contentfulSource()
-      : (() => {
-          throw new Error(`Unknown source ${name}`);
-        })();
+    : (() => {
+        throw new Error(`Unknown source ${name}`);
+      })();
 const base = fileSource();
 
 const CASES: Filters[] = [

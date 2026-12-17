@@ -6,7 +6,7 @@ export { CHANGE_KINDS } from "./types";
 export { hasFilters, NO_FILTERS, readFilters } from "./filter";
 export { listPage, newestFirst } from "./page";
 
-export type SourceName = "file" | "sanity" | "contentful";
+export type SourceName = "file" | "sanity";
 
 export const sourceName = (): SourceName => (process.env.CONTENT_SOURCE as SourceName | undefined) ?? "file";
 
@@ -17,8 +17,6 @@ export async function content(): Promise<ContentSource> {
       return fileSource();
     case "sanity":
       return (await import("@/sanity/source")).sanitySource();
-    case "contentful":
-      return (await import("@/contentful/source")).contentfulSource();
     default:
       throw new Error(`Unknown CONTENT_SOURCE "${process.env.CONTENT_SOURCE}"`);
   }

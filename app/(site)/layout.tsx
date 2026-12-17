@@ -1,8 +1,6 @@
 import { draftMode } from "next/headers";
 import { Suspense } from "react";
-import { ContentfulPreview } from "@/components/ContentfulPreview";
 import { SanityPreview } from "@/components/SanityPreview";
-import { locale } from "@/contentful/env";
 import { sourceName } from "@/lib/content";
 import "./globals.css";
 
@@ -19,7 +17,6 @@ async function DraftTools() {
         </form>
       </div>
       {sourceName() === "sanity" && <SanityPreview />}
-      {sourceName() === "contentful" && <ContentfulPreview locale={locale} />}
     </>
   );
 }

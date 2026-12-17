@@ -14,15 +14,7 @@ export function formatDate(iso: string | null) {
 export function ReleaseCard({ release, heading = "h2" }: { release: Release; heading?: "h1" | "h2" }) {
   const H = heading;
   return (
-    <article
-      className="release"
-      aria-labelledby={`v-${release.version}`}
-      {...(release.entryId && {
-        "data-contentful-entry-id": release.entryId,
-        "data-contentful-field-id": "changes",
-        "data-contentful-locale": "en-US",
-      })}
-    >
+    <article className="release" aria-labelledby={`v-${release.version}`}>
       <header className="release-head">
         <H id={`v-${release.version}`}>
           {heading === "h2" ? <Link href={`/releases/${release.version}`}>{release.version}</Link> : release.version}
