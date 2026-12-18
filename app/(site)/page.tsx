@@ -1,9 +1,9 @@
 import { draftMode } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CHANGE_KINDS, hasFilters, readFilters } from "@/lib/content";
+import { hasFilters, readFilters } from "@/lib/content";
 import { getPage, getSurfaces } from "@/lib/data";
-import { ReleaseCard } from "@/components/ReleaseCard";
+import { KIND_LABEL, ORDER, ReleaseCard } from "@/components/ReleaseCard";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -32,9 +32,9 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     getSurfaces(draft),
   ]);
 
-  const href = (p: number) => {
+  const href = (p: number, kind = filters.kind) => {
     const q = new URLSearchParams();
-    if (filters.kind) q.set("kind", filters.kind);
+    if (kind) q.set("kind", kind);
     if (filters.surface) q.set("surface", filters.surface);
     if (filters.q) q.set("q", filters.q);
     if (p > 1) q.set("page", String(p));
@@ -44,26 +44,26 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
   return (
     <>
+      <nav className="kinds" aria-label="Kind">
+        <Link href={href(1, null)} aria-current={!filters.kind ? "page" : undefined}>
+          All
+        </Link>
+        {ORDER.filter((k) => k !== "other").map((k) => (
+          <Link key={k} href={href(1, k)} className={`kind-${k}`} aria-current={filters.kind === k ? "page" : undefined}>
+            {KIND_LABEL[k]}
+          </Link>
+        ))}
+      </nav>
       <form className="filters" role="search" action="/">
-        <label>
-          <span>Search</span>
-          <input type="search" name="q" defaultValue={filters.q} placeholder="hooks, worktree, /compact…" />
+        {filters.kind && <input type="hidden" name="kind" value={filters.kind} />}
+        <label className="grow">
+          <span className="sr-only">Search notes</span>
+          <input type="search" name="q" defaultValue={filters.q} placeholder="Search notes: hooks, worktree, /compact…" />
         </label>
         <label>
-          <span>Kind</span>
-          <select name="kind" defaultValue={filters.kind ?? ""}>
-            <option value="">All kinds</option>
-            {CHANGE_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {k[0].toUpperCase() + k.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Applies to</span>
+          <span className="sr-only">Applies to</span>
           <select name="surface" defaultValue={filters.surface ?? ""}>
-            <option value="">Everywhere</option>
+            <option value="">Applies to: everywhere</option>
             <option value="core">The CLI (no tag)</option>
             {surfaces.map((s) => (
               <option key={s.slug} value={s.slug}>
@@ -72,7 +72,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             ))}
           </select>
         </label>
-        <button type="submit">Filter</button>
+        <button type="submit">Search</button>
       </form>
 
       <p className="summary" aria-live="polite">
@@ -87,7 +87,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </p>
 
       {shown.map((r) => (
-        <ReleaseCard key={r.version} release={r} />
+        <ReleaseCard key={r.version} release={r} fold={!hasFilters(filters)} />
       ))}
       {!shown.length && <p className="empty">No changes match.</p>}
 
