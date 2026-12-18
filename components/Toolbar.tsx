@@ -16,7 +16,16 @@ const n = (v: number) => v.toLocaleString("en-US");
  * at once, and the counts and the list of surfaces fill in when they arrive. Its height goes into --toolbar-h,
  * which the rails and scroll-padding read, measured again whenever the chips wrap.
  */
-export function Toolbar({ filters, data }: { filters: Filters; data: Promise<ToolbarData> | null }) {
+export function Toolbar({
+  filters,
+  data,
+  known = true,
+}: {
+  filters: Filters;
+  data: Promise<ToolbarData> | null;
+  /** False in the page's first HTML, before the URL is read: no chip shows as chosen and the filter as loading. */
+  known?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
 
@@ -45,7 +54,7 @@ export function Toolbar({ filters, data }: { filters: Filters; data: Promise<Too
           <KindLink
             key={k ?? "all"}
             kind={k}
-            current={filters.kind}
+            current={known ? filters.kind : undefined}
             href={listHref(filters, { kind: k && filters.kind === k ? null : k })}
             className={k ? `kind kind-${k}` : "kind"}
           >
@@ -66,7 +75,7 @@ export function Toolbar({ filters, data }: { filters: Filters; data: Promise<Too
           <span className="sr-only">Search notes</span>
           <input type="search" name="q" defaultValue={filters.q} placeholder="Search notes: hooks, worktree, /compact" key={filters.q} />
         </label>
-        <Suspense fallback={<SurfaceSelect filters={filters} pending />}>
+        <Suspense fallback={<SurfaceSelect filters={filters} pending known={known} />}>
           <SurfaceSelectReady filters={filters} data={data} />
         </Suspense>
         <button type="submit" className="sr-only">
@@ -88,14 +97,24 @@ function SurfaceSelectReady({ filters, data }: { filters: Filters; data: Promise
   return <SurfaceSelect filters={filters} ready={use(data)} />;
 }
 
-function SurfaceSelect({ filters, ready, pending = false }: { filters: Filters; ready?: ToolbarData; pending?: boolean }) {
+function SurfaceSelect({
+  filters,
+  ready,
+  pending = false,
+  known = true,
+}: {
+  filters: Filters;
+  ready?: ToolbarData;
+  pending?: boolean;
+  known?: boolean;
+}) {
   const options: SelectOption[] = ready
     ? [
         { value: "", label: "Everywhere", count: ready.counts.everywhere },
         { value: "core", label: "The CLI", count: ready.counts.surfaces.core ?? 0 },
         ...ready.surfaces.map((s) => ({ value: s.slug, label: s.name, count: ready.counts.surfaces[s.slug] ?? 0 })),
       ]
-    : [{ value: filters.surface ?? "", label: filters.surface ? "Loading" : "Everywhere" }];
+    : [{ value: filters.surface ?? "", label: filters.surface || !known ? "Loading" : "Everywhere" }];
   return (
     <Select
       name="surface"

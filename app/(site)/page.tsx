@@ -40,7 +40,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </p>
       </header>
       <NavProvider>
-        <Suspense fallback={<Toolbar filters={NO_FILTERS} data={null} />}>
+        <Suspense fallback={<Toolbar filters={NO_FILTERS} data={null} known={false} />}>
           <FilterBar searchParams={searchParams} />
         </Suspense>
         <Results>

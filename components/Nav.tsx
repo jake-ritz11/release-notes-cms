@@ -98,10 +98,17 @@ export function NavLink({ replace, ...props }: React.ComponentProps<typeof Link>
   );
 }
 
-/** A kind chip. While its change is on the way it already reads as chosen. */
-export function KindLink({ kind, current, ...props }: React.ComponentProps<typeof NavLink> & { kind: string | null; current: string | null }) {
+/**
+ * A kind chip. While its change is on the way it already reads as chosen. With `current` undefined (the URL not
+ * read yet), no chip does.
+ */
+export function KindLink({
+  kind,
+  current,
+  ...props
+}: React.ComponentProps<typeof NavLink> & { kind: string | null; current: string | null | undefined }) {
   const { target } = use(NavContext);
-  const chosen = target ? (target.get("kind") || null) === kind : current === kind;
+  const chosen = target ? (target.get("kind") || null) === kind : current !== undefined && current === kind;
   return <NavLink {...props} aria-current={chosen ? "page" : undefined} />;
 }
 
