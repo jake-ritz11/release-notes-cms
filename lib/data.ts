@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { content, listPage, newestFirst, NO_FILTERS, type Filters } from "@/lib/content";
+import { CHANGE_KINDS, type ChangeKind } from "@/lib/content/types";
 
 /**
  * Cached reads. The publish webhook expires the "releases" tag, so the next request sees the change.
@@ -49,4 +50,37 @@ export async function getLatest(count: number) {
   cacheTag("releases");
   cacheLife("hours");
   return (await listPage(await content(), NO_FILTERS, 1, count, {})).releases;
+}
+
+/** `all` is every kind, `everywhere` every surface; each with the other filters applied. */
+export type OptionCounts = {
+  all: number;
+  everywhere: number;
+  kinds: Record<ChangeKind, number>;
+  surfaces: Record<string, number>;
+};
+
+/**
+ * How many changes each filter option would give, counted with the other filters applied and that one
+ * replaced, so picking one option never hides what the others hold. "core" is the untagged CLI.
+ */
+export async function getCounts(filters: Filters, surfaces: string[], draft: boolean): Promise<OptionCounts> {
+  "use cache";
+  cacheTag("releases");
+  cacheLife("hours");
+  const source = await content();
+  const total = async (f: Filters) =>
+    (await source.index(f, { draft })).reduce((n, e) => n + e.matches, 0);
+  const [all, everywhere, kinds, bySurface] = await Promise.all([
+    total({ ...filters, kind: null }),
+    total({ ...filters, surface: null }),
+    Promise.all(CHANGE_KINDS.map(async (kind) => [kind, await total({ ...filters, kind })] as const)),
+    Promise.all(["core", ...surfaces].map(async (surface) => [surface, await total({ ...filters, surface })] as const)),
+  ]);
+  return {
+    all,
+    everywhere,
+    kinds: Object.fromEntries(kinds) as Record<ChangeKind, number>,
+    surfaces: Object.fromEntries(bySurface),
+  };
 }

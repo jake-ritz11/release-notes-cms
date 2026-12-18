@@ -20,6 +20,12 @@
   box-sizing: border-box;
 }
 
+/* The scrollbar's room is kept whether the page scrolls or not, and keyboard focus never lands under the toolbar. */
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--toolbar-h, 0px) + 16px);
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -85,12 +91,49 @@ code {
   max-width: 64ch;
 }
 
-/* Kind chips and the search row */
+/* The toolbar: kind chips and the search row, stuck to the top of the page */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+  container: toolbar / inline-size;
+  /* The background reaches the screen edges, so nothing scrolls by in the page margins beside it. */
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+
 .kinds {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+/* In a narrow toolbar the chips stay on one line and scroll sideways, so the search keeps its place. */
+@container toolbar (width < 560px) {
+  .kinds {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+  .kinds a {
+    flex: none;
+  }
+}
+
+.kinds .n {
+  font: 500 11px var(--font-geist-mono), ui-monospace, monospace;
+  margin-left: 4px;
+  opacity: 0.75;
+}
+
+.kinds a[data-empty] {
+  opacity: 0.45;
 }
 
 .kinds a {
@@ -132,8 +175,6 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
 }
 
 .filters .grow {
@@ -173,19 +214,38 @@ code {
   margin: 16px 0 0;
 }
 
-/* A release: rail on the left, groups on the right */
+/* While a new list is on its way the old one stays; it dims only if the wait passes 150 ms. */
+.results {
+  transition: opacity 0.15s ease-out;
+}
+
+.results[aria-busy="true"] {
+  opacity: 0.5;
+  transition-delay: 150ms;
+}
+
+/* A release: rail on the left, groups on the right. The release is a size container, so it lays out from its own width. */
 .release {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 40px;
+  container: release / inline-size;
   padding: 40px 0;
   border-bottom: 1px solid var(--line);
 }
 
+.release-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 40px;
+}
+
 .rail {
   position: sticky;
-  top: 24px;
+  top: calc(var(--toolbar-h, 0px) + 24px);
   align-self: start;
+}
+
+.groups {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .version {
@@ -343,17 +403,7 @@ h1.version {
     font-size: 32px;
   }
   .release {
-    grid-template-columns: 1fr;
-    gap: 14px;
     padding: 28px 0;
-  }
-  .rail {
-    position: static;
-  }
-  .counts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
   }
 }
 
@@ -523,19 +573,30 @@ h1.version {
   font-weight: 500;
   padding: 8px 14px;
   border-radius: 8px;
-  animation: toast-in 0.15s ease-out;
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.15s ease-out,
+    display 0.15s allow-discrete;
 }
 
-@keyframes toast-in {
-  from {
+/* A transition, not keyframes: a toast that hides while still coming in turns back from where it is. */
+.toast[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+@starting-style {
+  .toast {
     opacity: 0;
     transform: translate(-50%, 8px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
+  .toast,
+  .results {
+    transition: none;
   }
 }
 
@@ -547,15 +608,111 @@ h1.version {
   .release:first-of-type::before {
     top: 40px;
   }
+}
+
+/* First-load placeholders, in the shape of the toolbar and the releases */
+.bone {
+  display: block;
+  height: 12px;
+  margin: 6px 0;
+  border-radius: 6px;
+  background: var(--chip);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.bone.chip {
+  display: inline-block;
+  height: 30px;
+  margin: 0;
+  border-radius: 999px;
+}
+
+.bone.field {
+  display: inline-block;
+  height: 36px;
+  margin: 0;
+  border-radius: 8px;
+}
+
+.bone.field.grow {
+  flex: 1 1 260px;
+}
+
+.summary .bone {
+  margin: 0;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}
+
+/* A failed read */
+.failed {
+  padding: 56px 0;
+  max-width: 52ch;
+}
+
+.failed h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+
+.failed p {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.failed-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.failed button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--text);
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+/*
+ * Last in the file, so it wins over the base rules. Under 560 px the rail stacks above the notes. What stays: version, date and counts on as few lines as fit,
+ * and both copy actions in a row. The notes keep the full width, indented past the timeline.
+ */
+@container release (width < 560px) {
+  .release-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
   .rail {
     position: relative;
     top: 0;
   }
-  .groups {
-    padding-left: 24px;
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
   }
   .actions {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .groups {
+    padding-left: 24px;
   }
 }
