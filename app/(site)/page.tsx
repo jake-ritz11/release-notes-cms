@@ -59,7 +59,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         <Link href={href(1, null)} aria-current={!filters.kind ? "page" : undefined}>
           All
         </Link>
-        {ORDER.filter((k) => k !== "other").map((k) => (
+        {ORDER.map((k) => (
           <Link key={k} href={href(1, k)} className={`kind-${k}`} aria-current={filters.kind === k ? "page" : undefined}>
             {KIND_LABEL[k]}
           </Link>

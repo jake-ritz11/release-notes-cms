@@ -1,8 +1,11 @@
 # Claude Code release notes on a headless CMS
 
+**Live:** https://release-notes-cms-plum.vercel.app
+
 An independent study, not affiliated with Anthropic. Claude Code's public changelog
 ([CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)) is parsed into structured
-releases and changes, loaded into a headless CMS, and served by a Next.js site that can read from any of them.
+releases and changes, loaded into Sanity, and served by a Next.js site. The site can also read the parsed
+file directly, which is how the CMS is checked.
 
 ## How it fits together
 
@@ -10,8 +13,11 @@ releases and changes, loaded into a headless CMS, and served by a Next.js site t
   **changes** (kind, text, surface, cited issues, the version a regression came from).
 - `lib/content/parse.ts`: CHANGELOG.md to that model. `npm run content:fetch` writes `data/releases.json`.
 - `lib/content/index.ts`: picks the source with `CONTENT_SOURCE`. `file` reads `data/releases.json`, the
-  baseline each CMS adapter is checked against.
+  baseline the Sanity adapter is checked against.
 - `lib/data.ts`: cached reads, tagged `releases` so a CMS publish webhook can refresh them.
+
+- Each release page has a generated share image (`opengraph-image.tsx`), `/feed.xml` is an RSS feed of the
+  newest 30 releases, and each release can be copied as a link or as Markdown.
 
 ## Sanity
 
@@ -27,6 +33,10 @@ releases and changes, loaded into a headless CMS, and served by a Next.js site t
 `.env.local` needs `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`
 (viewer, for drafts), `SANITY_API_WRITE_TOKEN` (editor, for the import), `SANITY_REVALIDATE_SECRET` and
 `CONTENT_SOURCE=sanity`.
+
+On Vercel the site needs only `CONTENT_SOURCE`, `NEXT_PUBLIC_SANITY_PROJECT_ID` and
+`NEXT_PUBLIC_SANITY_DATASET` to serve published content. Draft preview also needs `SANITY_API_READ_TOKEN`,
+and the publish webhook needs `SANITY_REVALIDATE_SECRET`.
 
 ## Run it
 
