@@ -1,42 +1,33 @@
+import type { Change, ChangeKind, Release } from "@/lib/content";
+import { ReleaseCard } from "./ReleaseCard";
+
+const note = (kind: ChangeKind, words: number): Change => ({
+  kind,
+  text: "Placeholder text ".repeat(words).trim(),
+  surface: null,
+  issues: [],
+  regressionOf: null,
+});
+
+/** Releases shaped like typical ones: a few kinds, notes of one and two lines. */
+const SHAPES: Release[] = [
+  { version: "0.0.001", date: "2026-01-01", changes: [note("added", 9), note("added", 16), note("added", 6), note("added", 6), note("improved", 12), note("improved", 7), note("fixed", 14), note("fixed", 8), note("fixed", 10), note("fixed", 8)] },
+  { version: "0.0.002", date: "2026-01-01", changes: [note("improved", 8), note("fixed", 15), note("fixed", 9)] },
+  { version: "0.0.003", date: "2026-01-01", changes: [note("added", 11), note("changed", 7), note("fixed", 13), note("fixed", 6), note("fixed", 9), note("fixed", 6)] },
+];
+
 /**
- * The first load before the list arrives: the toolbar and three releases in the shape they will take, so
- * nothing moves when the real ones replace them. The bars pulse; with reduced motion they hold still.
+ * The first load before the list arrives: real release cards with stand-in text, drawn as placeholders. They
+ * take the shape the releases will, so nothing moves when the real ones replace them.
  */
 export function ListPlaceholder() {
   return (
-    <div className="placeholder" aria-busy="true" aria-label="Loading releases">
-      <div className="toolbar">
-        <div className="kinds">
-          {[48, 82, 98, 92, 70, 92, 72].map((w, i) => (
-            <span key={i} className="bone chip" style={{ width: w }} />
-          ))}
-        </div>
-        <div className="filters">
-          <span className="bone field grow" />
-          <span className="bone field" style={{ width: 200 }} />
-          <span className="bone field" style={{ width: 76 }} />
-        </div>
-      </div>
+    <div className="placeholder" aria-hidden="true" inert>
       <p className="summary">
-        <span className="bone line" style={{ width: 220 }} />
+        <span className="bone">00,000 changes in 000 releases · page 1 of 00</span>
       </p>
-      {[0, 1, 2].map((r) => (
-        <div key={r} className="release">
-          <div className="release-grid">
-            <div className="rail">
-              <span className="bone line" style={{ width: 96, height: 20 }} />
-              <span className="bone line" style={{ width: 80 }} />
-              <span className="bone line" style={{ width: 70, marginTop: 14 }} />
-              <span className="bone line" style={{ width: 84 }} />
-            </div>
-            <div className="groups">
-              <span className="bone line" style={{ width: 60, marginBottom: 14 }} />
-              {[92, 78, 86].map((w, i) => (
-                <span key={i} className="bone line" style={{ width: `${w}%` }} />
-              ))}
-            </div>
-          </div>
-        </div>
+      {SHAPES.map((r, i) => (
+        <ReleaseCard key={i} release={r} fold />
       ))}
     </div>
   );

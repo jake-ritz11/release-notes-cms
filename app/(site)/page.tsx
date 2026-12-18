@@ -1,166 +1,122 @@
 import { draftMode } from "next/headers";
 import { Suspense } from "react";
-import { hasFilters, readFilters } from "@/lib/content";
-import { getCounts, getPage, getSurfaces, getVersions } from "@/lib/data";
+import { hasFilters, NO_FILTERS, readFilters } from "@/lib/content";
+import { getPage, getToolbarData, getVersions } from "@/lib/data";
 import { CopyButton } from "@/components/CopyButton";
-import { NavLink, NavProvider, Results, SearchForm } from "@/components/Nav";
+import { ListError, NavLink, NavProvider, Results } from "@/components/Nav";
 import { ListPlaceholder } from "@/components/Placeholder";
 import { ReleaseCard } from "@/components/ReleaseCard";
 import { Toolbar } from "@/components/Toolbar";
-import { KIND_LABEL, ORDER } from "@/lib/kinds";
+import { listHref } from "@/lib/kinds";
 
+type Params = PageProps<"/">["searchParams"];
+
+/**
+ * The list of releases. The intro is static. The toolbar renders as soon as the URL is read, so search works
+ * before any data arrives; its counts and surfaces fill in after. The releases stream in last, behind
+ * placeholders in their own shape.
+ */
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <header className="intro">
         <div className="feed">
-          <a href="/feed.xml">
-            <b>RSS</b> Feed
+          <a href="/feed.xml" className="sub small">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M3 3a10 10 0 0110 10M3 7a6 6 0 016 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <circle cx="3.8" cy="12.2" r="1.3" fill="currentColor" />
+            </svg>
+            RSS feed
           </a>
-          <CopyButton icon="link" text="/feed.xml" done="Copied the feed URL">
+          <CopyButton icon="link" text="/feed.xml" done="Copied the feed URL" className="sub small">
             Copy feed URL
           </CopyButton>
         </div>
         <h1>Claude Code release notes</h1>
         <p>
-          An independent study: Claude Code&apos;s public changelog, modeled and
-          served from a headless CMS. The notes come from the{" "}
-          <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">
-            CHANGELOG.md
-          </a>{" "}
-          in anthropics/claude-code, and the dates from npm.
+          An independent study: Claude Code&apos;s public changelog, modeled and served from a headless CMS. The notes
+          come from the <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">CHANGELOG.md</a> in
+          anthropics/claude-code, and the dates from npm.
         </p>
       </header>
-      <Suspense fallback={<ListPlaceholder />}>
-        <NavProvider>
-          <List searchParams={searchParams} />
-        </NavProvider>
-      </Suspense>
+      <NavProvider>
+        <Suspense fallback={<Toolbar filters={NO_FILTERS} data={null} />}>
+          <FilterBar searchParams={searchParams} />
+        </Suspense>
+        <Results>
+          <ListError>
+            <Suspense fallback={<ListPlaceholder />}>
+              <List searchParams={searchParams} />
+            </Suspense>
+          </ListError>
+        </Results>
+      </NavProvider>
     </main>
   );
 }
 
-async function List({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+async function FilterBar({ searchParams }: { searchParams: Params }) {
+  const filters = readFilters(await searchParams);
+  const { isEnabled: draft } = await draftMode();
+  return <Toolbar filters={filters} data={getToolbarData(filters, draft)} />;
+}
+
+async function List({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
   const filters = readFilters(params);
   const { isEnabled: draft } = await draftMode();
-  const [{ releases: shown, page, pages, total, changes }, surfaces, [newest]] =
-    await Promise.all([
-      getPage(filters, Number(params.page) || 1, draft),
-      getSurfaces(draft),
-      getVersions(),
-    ]);
-  const counts = await getCounts(
-    filters,
-    surfaces.map((s) => s.slug),
-    draft,
-  );
+  const [{ releases: shown, page, pages, total, changes }, [newest]] = await Promise.all([
+    getPage(filters, Number(params.page) || 1, draft),
+    getVersions(),
+  ]);
   const n = (v: number) => v.toLocaleString("en-US");
-
-  const href = (p: number, kind = filters.kind) => {
-    const q = new URLSearchParams();
-    if (kind) q.set("kind", kind);
-    if (filters.surface) q.set("surface", filters.surface);
-    if (filters.q) q.set("q", filters.q);
-    if (p > 1) q.set("page", String(p));
-    const s = q.toString();
-    return s ? `/?${s}` : "/";
-  };
 
   return (
     <>
-      <Toolbar>
-        <nav className="kinds" aria-label="Kind">
-          <NavLink
-            href={href(1, null)}
-            aria-current={!filters.kind ? "page" : undefined}
-          >
-            All <span className="n">{n(counts.all)}</span>
+      <p className="summary" aria-live="polite">
+        {n(changes)} {changes === 1 ? "change" : "changes"} in {n(total)} {total === 1 ? "release" : "releases"}
+        {pages > 1 ? ` · page ${page} of ${pages}` : ""}
+        {hasFilters(filters) && (
+          <>
+            {" · "}
+            <NavLink href="/">Clear filters</NavLink>
+          </>
+        )}
+      </p>
+
+      {shown.map((r) => (
+        <ReleaseCard key={r.version} release={r} fold={!hasFilters(filters)} latest={r.version === newest} />
+      ))}
+      {!shown.length && (
+        <div className="empty">
+          <p>No changes match these filters.</p>
+          <NavLink href="/" className="sub">
+            Clear filters
           </NavLink>
-          {ORDER.map((k) => (
-            <NavLink
-              key={k}
-              href={href(1, filters.kind === k ? null : k)}
-              className={`kind-${k}`}
-              aria-current={filters.kind === k ? "page" : undefined}
-              data-empty={!counts.kinds[k] || undefined}
-            >
-              {KIND_LABEL[k]} <span className="n">{n(counts.kinds[k])}</span>
+        </div>
+      )}
+
+      {pages > 1 && (
+        <nav className="pager" aria-label="Pages">
+          {page > 1 ? (
+            <NavLink href={listHref(filters, {}, page - 1)} className="sub">
+              ← Newer
             </NavLink>
-          ))}
+          ) : (
+            <span />
+          )}
+          <span className="pageof">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <NavLink href={listHref(filters, {}, page + 1)} className="sub">
+              Older →
+            </NavLink>
+          ) : (
+            <span />
+          )}
         </nav>
-        <SearchForm>
-          {filters.kind && (
-            <input type="hidden" name="kind" value={filters.kind} />
-          )}
-          <label className="grow">
-            <span className="sr-only">Search notes</span>
-            <input
-              type="search"
-              name="q"
-              defaultValue={filters.q}
-              placeholder="Search notes: hooks, worktree, /compact…"
-            />
-          </label>
-          <label>
-            <span className="sr-only">Applies to</span>
-            <select name="surface" defaultValue={filters.surface ?? ""}>
-              <option value="">Applies to: everywhere ({n(counts.everywhere)})</option>
-              <option value="core">
-                The CLI (no tag) ({n(counts.surfaces.core ?? 0)})
-              </option>
-              {surfaces.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name} ({n(counts.surfaces[s.slug] ?? 0)})
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit">Search</button>
-        </SearchForm>
-      </Toolbar>
-
-      <Results>
-        <p className="summary" aria-live="polite">
-          {n(changes)} changes in {n(total)} releases
-          {page > 1 || pages > 1 ? ` · page ${page} of ${pages}` : ""}
-          {hasFilters(filters) && (
-            <>
-              {" · "}
-              <NavLink href="/">Clear filters</NavLink>
-            </>
-          )}
-        </p>
-
-        {shown.map((r) => (
-          <ReleaseCard
-            key={r.version}
-            release={r}
-            fold={!hasFilters(filters)}
-            latest={r.version === newest}
-          />
-        ))}
-        {!shown.length && (
-          <p className="empty">
-            No changes match. <NavLink href="/">Clear filters</NavLink>
-          </p>
-        )}
-
-        {pages > 1 && (
-          <nav className="pager" aria-label="Pages">
-            {page > 1 ? (
-              <NavLink href={href(page - 1)}>← Newer</NavLink>
-            ) : (
-              <span />
-            )}
-            {page < pages ? (
-              <NavLink href={href(page + 1)}>Older →</NavLink>
-            ) : (
-              <span />
-            )}
-          </nav>
-        )}
-      </Results>
+      )}
     </>
   );
 }

@@ -10,7 +10,19 @@ const noop = () => () => {};
  * readers announce the text when it arrives.
  * The toast is portaled to the body: inside the sticky rail it would sit under the notes beside it.
  */
-export function CopyButton({ text, done, icon, children }: { text: string; done: string; icon: "link" | "doc"; children: React.ReactNode }) {
+export function CopyButton({
+  text,
+  done,
+  icon,
+  className = "copy",
+  children,
+}: {
+  text: string;
+  done: string;
+  icon: "link" | "doc";
+  className?: string;
+  children: React.ReactNode;
+}) {
   const [toast, setToast] = useState<string | null>(null);
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   useEffect(() => {
@@ -29,7 +41,7 @@ export function CopyButton({ text, done, icon, children }: { text: string; done:
   };
   return (
     <>
-      <button type="button" className="copy" onClick={copy}>
+      <button type="button" className={className} onClick={copy}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           {icon === "link" ? (
             <path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 01-3.5-3.5L5.5 8" />

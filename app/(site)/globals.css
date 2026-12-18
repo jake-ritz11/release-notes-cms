@@ -1,61 +1,110 @@
+/*
+ * The look follows the @ritz interface studies (ritz-interface-studies/app.css): paper and ink, one orange,
+ * Helvetica Neue, light and dark. The six kinds take Summit's status colors, its tag blue and its avatar rose.
+ */
 :root {
-  --bg: #0b0b0c;
-  --text: #ededef;
-  --body: #d6d7db;
-  --muted: #8b8d94;
-  --line: #1f2023;
-  --chip: #16171a;
-  --code-bg: #1b1c20;
-  --accent: #9aa8ff;
-  --added: #4ade80;
-  --improved: #60a5fa;
-  --changed: #fbbf24;
-  --fixed: #a78bfa;
-  --removed: #f87171;
-  --other: #71717a;
-  color-scheme: dark;
+  --bg: #fdfdfc;
+  --paper: #fff;
+  --ink: #1c1c1b;
+  --sub: #676763;
+  --line: #e5e5e1;
+  --muted: #f3f3f0;
+  --dot: #dededb;
+  --hot: #f54b16;
+  --accent: #f25424;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow: 0 12px 24px -12px #2223, 0 2px 6px #2221, 0 0 0 1px #1212120b;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --field-focus: color-mix(in srgb, var(--sub) 86%, var(--paper));
+
+  --added: #29a27e;
+  --improved: #6672dd;
+  --changed: var(--accent);
+  --fixed: #8d70de;
+  --removed: #7a2340;
+  --other: #9a9ba3;
+  color-scheme: light dark;
 }
 
-* {
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151515;
+    --paper: #242424;
+    --ink: #f7f6f3;
+    --sub: #afafad;
+    --line: #393a3b;
+    --muted: #303031;
+    --dot: #3b3b3c;
+    --hot: #ff6d3e;
+    --accent: #ff6d3e;
+    --shadow: 0 12px 24px -12px #0008, 0 2px 6px #0005, 0 0 0 1px #ffffff12;
+    --removed: #ffbcc8;
+  }
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 /* The scrollbar's room is kept whether the page scrolls or not, and keyboard focus never lands under the toolbar. */
 html {
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable both-edges;
   scroll-padding-top: calc(var(--toolbar-h, 0px) + 16px);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--text);
-  font: 15px/1.6 var(--font-geist-sans), system-ui, sans-serif;
+  color: var(--ink);
+  font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.017em;
 }
 
-main,
-.foot {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 32px;
+button,
+input,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  min-width: 0;
 }
 
-main {
-  padding-top: 56px;
+button,
+a,
+input,
+select {
+  touch-action: manipulation;
 }
 
 a {
-  color: var(--accent);
-  text-decoration: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dot);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms var(--ease);
 }
 
 a:hover {
-  text-decoration: underline;
+  text-decoration-color: var(--hot);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--hot);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  display: block;
+  flex: none;
 }
 
 .sr-only {
@@ -67,52 +116,242 @@ a:hover {
   white-space: nowrap;
 }
 
-code {
-  font: 13px var(--font-geist-mono), ui-monospace, monospace;
-  background: var(--code-bg);
+main,
+.foot {
+  width: min(1080px, 100% - 48px);
+  margin-inline: auto;
+}
+
+main {
+  padding-top: 72px;
+}
+
+/* Buttons from the studies: .sub is paper with a hairline, and pressing scales it a little */
+.sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 13px;
   border: 1px solid var(--line);
-  padding: 1px 5px;
+  border-radius: 9px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px #00000009;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 130ms var(--ease),
+    border-color 150ms;
+}
+
+.sub:hover {
+  border-color: color-mix(in srgb, var(--sub) 45%, var(--line));
+}
+
+.sub:active {
+  transform: scale(0.966);
+}
+
+.sub:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sub.small {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+code {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
   border-radius: 5px;
-  color: #e4e4e7;
+  background: var(--muted);
+  font: 0.86em/1 var(--mono);
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 
+/* Intro */
+.intro {
+  position: relative;
+}
+
 .intro h1 {
-  font-size: 44px;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+  font-size: clamp(40px, 5vw, 68px);
   font-weight: 600;
-  margin: 0 0 10px;
+  line-height: 1.06;
+  letter-spacing: -0.071em;
+  text-wrap: balance;
 }
 
 .intro p {
-  color: var(--muted);
-  margin: 0 0 32px;
-  max-width: 64ch;
+  margin: 0 0 40px;
+  max-width: 60ch;
+  color: var(--sub);
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-/* The toolbar: kind chips and the search row, stuck to the top of the page */
+.feed {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.feed svg {
+  width: 14px;
+  height: 14px;
+}
+
+.feed a svg {
+  color: var(--hot);
+}
+
+.feed button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  color: var(--sub);
+}
+
+/* The toolbar: kind chips, search and "Applies to", stuck to the top of the page */
 .toolbar {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--bg);
-  padding: 12px 0 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
   container: toolbar / inline-size;
-  /* The background reaches the screen edges, so nothing scrolls by in the page margins beside it. */
-  box-shadow: 0 0 0 100vmax var(--bg);
-  clip-path: inset(0 -100vmax);
+}
+
+/*
+ * The background, its bottom line and, once stuck, a soft shadow reach the screen edges, so nothing scrolls by
+ * in the margins beside it. A border image paints past the box without widening the page.
+ */
+.toolbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -8px;
+  z-index: -1;
+  pointer-events: none;
+  border-image: linear-gradient(var(--bg) calc(100% - 8px), var(--line) 0 calc(100% - 7px), transparent 0) fill 0 //
+    0 100vmax;
+}
+
+.toolbar.stuck::before {
+  border-image-source: linear-gradient(
+    var(--bg) calc(100% - 8px),
+    var(--line) 0 calc(100% - 7px),
+    #00000014 0,
+    transparent
+  );
 }
 
 .kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
-/* In a narrow toolbar the chips stay on one line and scroll sideways, so the search keeps its place. */
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--muted);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.kind:hover {
+  background: color-mix(in srgb, var(--line), transparent 15%);
+}
+
+.kind[class*="kind-"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color);
+}
+
+.kind .n {
+  color: var(--sub);
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0;
+}
+
+.kind[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.kind[aria-current="page"] .n {
+  color: color-mix(in srgb, var(--bg) 70%, var(--ink));
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 8px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--sub);
+  transition: border-color 120ms;
+}
+
+.search:hover {
+  border-color: color-mix(in srgb, var(--sub) 50%, var(--line));
+}
+
+.search:focus-within {
+  outline: 2px solid var(--field-focus);
+  outline-offset: -1px;
+}
+
+.search input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--sub);
+}
+
 @container toolbar (width < 560px) {
   .kinds {
     flex-wrap: nowrap;
@@ -121,136 +360,338 @@ code {
     margin-inline: -20px;
     padding-inline: 20px;
   }
-  .kinds a {
-    flex: none;
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.kinds .n {
-  font: 500 11px var(--font-geist-mono), ui-monospace, monospace;
-  margin-left: 4px;
-  opacity: 0.75;
+/* The studies' dropdown (select.css): only the background scales, so the labels stay sharp */
+.selectBox {
+  position: relative;
+  display: block;
+  min-width: 0;
 }
 
-.kinds a[data-empty] {
-  opacity: 0.45;
-}
-
-.kinds a {
-  font-size: 13px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--chip);
-  color: var(--muted);
+.selectBox select {
+  appearance: none;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 34px 8px 11px;
   border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 15px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
 }
 
-.kinds a::before {
+.selectBox > .chevron {
+  pointer-events: none;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--sub);
+}
+
+.menuSurface {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+  isolation: isolate;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 75ms ease-out;
+}
+
+.menuSurface::before {
   content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--dot, transparent);
-  margin-right: 7px;
-  vertical-align: 2px;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  transform-origin: var(--originX, 0%) var(--originY, 0%);
+  transform: scale(0.955);
+  transition: transform 100ms var(--ease);
 }
 
-.kinds a:first-child::before {
+.menuSurface:not([inert]) {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 95ms var(--ease);
+}
+
+.menuSurface:not([inert])::before {
+  transform: scale(1);
+  transition-duration: 155ms;
+}
+
+.pickTrigger,
+.pickOption {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pickTrigger {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  transition:
+    border-color 120ms,
+    background 120ms;
+}
+
+.pickTrigger:active {
+  background: var(--muted);
+}
+
+.pickTrigger > .chevron {
+  margin-left: auto;
+  color: var(--sub);
+  transition: transform 140ms var(--ease);
+}
+
+.pickTrigger[aria-expanded="true"] > .chevron {
+  transform: rotate(180deg);
+}
+
+.pickTrigger:is(:focus-visible, [aria-expanded="true"]) {
+  outline: 2px solid var(--field-focus);
+  outline-offset: -1px;
+}
+
+@media (hover: hover) {
+  .pickTrigger:hover {
+    border-color: color-mix(in srgb, var(--sub) 50%, var(--line));
+  }
+}
+
+.pickPrefix {
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.pickText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pickMenu {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  min-width: 0;
+  max-width: none;
+  padding: 1px;
+  font: inherit;
+}
+
+.pickScroll {
+  display: block;
+  position: relative;
+  max-height: inherit;
+  padding: 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+
+.pickOption {
+  min-height: 36px;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+
+.pickOption[data-active] {
+  background: var(--muted);
+}
+
+.pickOption:active {
+  background: var(--line);
+}
+
+.pickCount {
+  margin-left: auto;
+  color: var(--sub);
+  font: 12px/1 var(--mono);
+  letter-spacing: 0;
+}
+
+.pickOption > svg {
+  stroke-width: 2;
+}
+
+.pickOption:not(:has(.pickCount)) > svg {
+  margin-left: auto;
+}
+
+.pickOption[aria-selected="false"] > svg {
+  visibility: hidden;
+}
+
+/* Options still on their way: a spinner where the arrow goes, as on the studies' pending filters */
+.selectBox[data-pending] .chevron {
   display: none;
 }
 
-.kinds a:hover {
-  color: var(--text);
-  text-decoration: none;
+.selectBox[data-pending] .pickTrigger::after,
+.selectBox[data-pending]:not(:has(.pickTrigger))::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
 }
 
-.kinds a[aria-current="page"] {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
+.selectBox[data-pending]:not(:has(.pickTrigger))::after {
+  position: absolute;
+  right: 12px;
+  top: calc(50% - 6px);
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
-.filters .grow {
-  flex: 1 1 260px;
+@media (max-width: 700px), (pointer: coarse) {
+  .pickOption,
+  .pickTrigger,
+  .selectBox select,
+  .search input {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }
 
-.filters input,
-.filters select,
-.filters button {
-  width: 100%;
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--chip);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 7px 12px;
-  min-height: 36px;
+@media (forced-colors: active) {
+  .selectBox select {
+    appearance: auto;
+    padding-right: 10px;
+  }
+  .selectBox > .chevron {
+    display: none;
+  }
+  .menuSurface::before {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .pickOption[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
-.filters input::placeholder {
-  color: var(--muted);
-}
-
-.filters button {
-  width: auto;
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-  font-weight: 500;
-  cursor: pointer;
-}
-
+/* The list */
 .summary {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 16px 0 0;
+  margin: 20px 0 0;
+  color: var(--sub);
+  font-size: 14px;
 }
 
-/* While a new list is on its way the old one stays; it dims only if the wait passes 150 ms. */
-.results {
-  transition: opacity 0.15s ease-out;
+.results.arrive {
+  animation: arrive 145ms ease-out;
 }
 
-.results[aria-busy="true"] {
-  opacity: 0.5;
-  transition-delay: 150ms;
+@keyframes arrive {
+  from {
+    opacity: 0.4;
+  }
 }
 
-/* A release: rail on the left, groups on the right. The release is a size container, so it lays out from its own width. */
+/* A release: rail on the left, notes on the right. The release is a size container, so it lays out from its own width. */
 .release {
   container: release / inline-size;
+  position: relative;
   padding: 40px 0;
   border-bottom: 1px solid var(--line);
 }
 
 .release-grid {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 48px;
 }
 
 .rail {
   position: sticky;
   top: calc(var(--toolbar-h, 0px) + 24px);
   align-self: start;
+  padding-left: 26px;
 }
 
-.groups {
-  min-width: 0;
-  overflow-wrap: anywhere;
+/* Timeline: a line down the rails, a dot for each release, the newest filled in orange */
+.release::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.release:first-of-type::before {
+  top: 54px;
+}
+
+.release:only-of-type {
+  border-bottom: 0;
+}
+
+.release:only-of-type::before {
+  display: none;
+}
+
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.latest .rail::before {
+  border-color: var(--hot);
+  background: var(--hot);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hot) 16%, transparent);
 }
 
 .version {
-  font: 600 22px/1.2 var(--font-geist-mono), ui-monospace, monospace;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
+  font: 600 22px/1.3 var(--mono);
+  letter-spacing: -0.02em;
 }
 
 h1.version {
@@ -259,55 +700,113 @@ h1.version {
 
 .version a {
   color: inherit;
+  text-decoration: none;
+}
+
+.version a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--hot);
+}
+
+.pill {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 11px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
 }
 
 .rail time {
   display: block;
-  color: var(--muted);
-  font-size: 13px;
+  width: fit-content;
   margin-top: 4px;
+  color: var(--sub);
+  font-size: 14px;
 }
 
 .counts {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
   display: grid;
   gap: 4px;
-  font-size: 12px;
-  color: var(--muted);
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.counts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .counts li::before {
   content: "";
-  display: inline-block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--dot);
-  margin-right: 8px;
-  vertical-align: 1px;
+  background: var(--dot-color);
 }
 
 .counts b {
-  color: var(--text);
-  font: 500 12px var(--font-geist-mono), ui-monospace, monospace;
+  color: var(--ink);
+  font: 500 12px var(--mono);
+  letter-spacing: 0;
 }
 
-.group {
-  margin-bottom: 26px;
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin: 18px 0 0 -6px;
 }
 
-.group:last-child {
-  margin-bottom: 0;
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--sub);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.copy:hover {
+  background: var(--muted);
+  color: var(--ink);
+}
+
+.copy svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.groups {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.group + .group {
+  margin-top: 28px;
 }
 
 .group h3 {
-  font: 500 12px var(--font-geist-mono), ui-monospace, monospace;
+  margin: 4px 0 10px;
+  color: var(--sub);
+  font: 500 12px/1.3 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 8px;
 }
 
 .group ul {
@@ -318,27 +817,51 @@ h1.version {
 
 .group li {
   position: relative;
-  padding: 6px 0 6px 18px;
-  color: var(--body);
+  padding: 5px 0 5px 20px;
+  font-size: 15px;
+  line-height: 24px;
 }
 
 .group li::before {
   content: "";
   position: absolute;
-  left: 2px;
-  top: 15px;
-  width: 5px;
-  height: 5px;
+  left: 3px;
+  top: 14px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--dot);
+  background: var(--dot-color);
+}
+
+.surface {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 18px;
+  vertical-align: 1px;
 }
 
 .group summary {
-  font-size: 13px;
-  color: var(--accent);
-  cursor: pointer;
-  margin-top: 4px;
+  display: inline-flex;
+  margin: 6px 0 0 14px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  color: var(--sub);
+  font-size: 14px;
   list-style: none;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.group summary:hover {
+  background: var(--muted);
+  color: var(--ink);
 }
 
 .group summary::-webkit-details-marker {
@@ -349,239 +872,98 @@ h1.version {
   display: none;
 }
 
-.kind-added { --dot: var(--added); }
-.kind-improved { --dot: var(--improved); }
-.kind-changed { --dot: var(--changed); }
-.kind-fixed { --dot: var(--fixed); }
-.kind-removed { --dot: var(--removed); }
-.kind-other { --dot: var(--other); }
-
-.surface {
-  display: inline-block;
-  font-size: 11px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 0 6px;
-  margin-right: 6px;
-  vertical-align: 1px;
-}
+.kind-added { --dot-color: var(--added); }
+.kind-improved { --dot-color: var(--improved); }
+.kind-changed { --dot-color: var(--changed); }
+.kind-fixed { --dot-color: var(--fixed); }
+.kind-removed { --dot-color: var(--removed); }
+.kind-other { --dot-color: var(--other); }
 
 .pager {
-  display: flex;
-  justify-content: space-between;
-  padding: 24px 0;
-  font-size: 14px;
-}
-
-.back {
-  margin: 0;
-  font-size: 14px;
-}
-
-.empty {
-  color: var(--muted);
-  padding: 40px 0;
-}
-
-.foot {
-  color: var(--muted);
-  font-size: 12px;
-  padding-top: 32px;
-  padding-bottom: 48px;
-}
-
-@media (max-width: 720px) {
-  main,
-  .foot {
-    padding: 0 20px;
-  }
-  main {
-    padding-top: 32px;
-  }
-  .intro h1 {
-    font-size: 32px;
-  }
-  .release {
-    padding: 28px 0;
-  }
-}
-
-.preview-bar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px;
-  background: var(--changed);
-  color: var(--bg);
-  font-size: 13px;
-  font-weight: 500;
+  padding: 32px 0 8px;
 }
 
-.preview-bar form {
+.pager > :last-child {
+  justify-self: end;
+}
+
+.pageof {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.empty,
+.loadError {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 64px 16px;
+  text-align: center;
+}
+
+.empty p,
+.loadError p {
   margin: 0;
+  max-width: 44ch;
+  color: var(--sub);
 }
 
-.preview-bar button {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  padding: 2px 10px;
-  cursor: pointer;
-}
-
-/* Feed buttons in the header */
-.intro {
-  position: relative;
-}
-
-.feed {
-  position: absolute;
-  top: 6px;
-  right: 0;
-  display: flex;
-  gap: 8px;
-}
-
-.feed a,
-.feed .copy {
-  font-size: 12px;
-  color: var(--muted);
-  background: var(--chip);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 4px 10px;
-}
-
-.feed a b {
-  color: #fb923c;
+.loadError strong {
+  display: block;
+  color: var(--ink);
   font-weight: 600;
 }
 
-.feed a:hover {
-  color: var(--text);
+.back {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.back a {
+  color: var(--sub);
   text-decoration: none;
 }
 
-.feed .copy svg {
-  display: none;
+.back a:hover {
+  color: var(--ink);
 }
 
-/* Timeline: a line down the rails, a dot for each release, the newest filled */
-.rail {
-  padding-left: 24px;
+.foot {
+  padding: 48px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  color: var(--sub);
+  font-size: 13px;
 }
 
-.release {
-  position: relative;
-}
-
-.release::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: #2a2b30;
-}
-
-.release:first-of-type::before {
-  top: 52px;
-}
-
-.release .rail::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid #3a3b42;
-  box-sizing: border-box;
-}
-
-.release.latest .rail::before {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgb(154 168 255 / 0.15);
-}
-
-.pill {
-  display: inline-block;
-  font: 600 11px var(--font-geist-sans), system-ui, sans-serif;
-  color: var(--bg);
-  background: var(--accent);
-  border-radius: 999px;
-  padding: 1px 8px;
-  margin-left: 10px;
-  vertical-align: 4px;
-  letter-spacing: 0;
-}
-
-/* Copy actions under the counts */
-.actions {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  margin-top: 16px;
-}
-
-.copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: inherit;
-  font-size: 12px;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-.copy:hover {
-  color: var(--text);
-}
-
-.copy svg {
-  width: 13px;
-  height: 13px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.6;
-}
-
+/* Copy confirmation */
 .toast {
   position: fixed;
   left: 50%;
   bottom: 24px;
   z-index: 20;
-  transform: translate(-50%, 0);
-  pointer-events: none;
-  background: var(--text);
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: var(--ink);
   color: var(--bg);
-  font-size: 13px;
+  box-shadow: var(--shadow);
+  font-size: 14px;
   font-weight: 500;
-  padding: 8px 14px;
-  border-radius: 8px;
+  pointer-events: none;
+  transform: translate(-50%, 0);
   transition:
-    opacity 0.15s ease-out,
-    transform 0.15s ease-out,
-    display 0.15s allow-discrete;
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease),
+    display 150ms allow-discrete;
 }
 
 /* A transition, not keyframes: a toast that hides while still coming in turns back from where it is. */
 .toast[hidden] {
-  display: none;
+  display: none !important;
   opacity: 0;
   transform: translate(-50%, 8px);
 }
@@ -593,82 +975,50 @@ h1.version {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .toast,
-  .results {
-    transition: none;
-  }
+/* Draft preview */
+.preview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-@media (max-width: 720px) {
-  .feed {
-    position: static;
-    margin-bottom: 16px;
-  }
-  .release:first-of-type::before {
-    top: 40px;
-  }
+.preview-bar form {
+  margin: 0;
 }
 
-/* First-load placeholders, in the shape of the toolbar and the releases */
-.bone {
-  display: block;
-  height: 12px;
-  margin: 6px 0;
+.preview-bar button {
+  padding: 2px 10px;
+  border: 1px solid currentColor;
   border-radius: 6px;
-  background: var(--chip);
-  animation: pulse 1.4s ease-in-out infinite;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
-.bone.chip {
-  display: inline-block;
-  height: 30px;
-  margin: 0;
-  border-radius: 999px;
-}
-
-.bone.field {
-  display: inline-block;
-  height: 36px;
-  margin: 0;
-  border-radius: 8px;
-}
-
-.bone.field.grow {
-  flex: 1 1 260px;
-}
-
-.summary .bone {
-  margin: 0;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bone {
-    animation: none;
-  }
-}
-
-/* A failed read */
+/* A failed page */
 .failed {
-  padding: 56px 0;
   max-width: 52ch;
+  padding: 56px 0;
 }
 
 .failed h1 {
-  font-size: 28px;
-  letter-spacing: -0.02em;
   margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.04em;
 }
 
 .failed p {
-  color: var(--muted);
   margin: 0 0 20px;
+  color: var(--sub);
 }
 
 .failed-actions {
@@ -678,25 +1028,152 @@ h1.version {
   font-size: 14px;
 }
 
-.failed button {
-  font: inherit;
-  font-weight: 500;
-  color: var(--bg);
-  background: var(--text);
-  border: 0;
-  border-radius: 8px;
-  padding: 7px 14px;
-  cursor: pointer;
+/*
+ * Loading (the studies' loading.css). A placeholder shares the content's box: the content hides and a bar is
+ * drawn over the same place, so nothing moves when the content arrives. The first load draws placeholder cards;
+ * a change that takes longer than 150 ms turns the current list's own text into placeholders. A note is several
+ * lines, so it gets one bar per line.
+ */
+.bone {
+  --shape: 6px;
+  --thickness: 60%;
+  --length: 100%;
+}
+
+.summary .bone,
+.version .bone,
+.counts .bone,
+.group h3 .bone,
+summary .bone {
+  display: inline-block;
+}
+
+.note.bone {
+  display: block;
+}
+
+:is(.placeholder, .list[aria-busy]) .bone,
+.bone.pending {
+  position: relative;
+  visibility: hidden;
+}
+
+:is(.placeholder, .list[aria-busy]) .bone::after,
+.bone.pending::after {
+  content: "";
+  visibility: visible;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--length);
+  height: var(--thickness);
+  border-radius: var(--shape);
+  background-color: var(--line);
+  background-image: linear-gradient(
+    105deg,
+    transparent 32%,
+    color-mix(in srgb, var(--paper) 80%, transparent) 49%,
+    transparent 66%
+  );
+  background-size: 250% 100%;
+  transform: translateY(-50%);
+  animation: sweep 1.45s linear infinite;
+  pointer-events: none;
+}
+
+:is(.placeholder, .list[aria-busy]) .note.bone::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  transform: none;
+  mask-image: repeating-linear-gradient(to bottom, transparent 0 6.5px, #000 6.5px 17.5px, transparent 17.5px 24px);
+}
+
+:is(.placeholder, .list[aria-busy]) :is(.pill, .surface) {
+  visibility: hidden;
+}
+
+:is(.placeholder, .list[aria-busy]) .copy {
+  position: relative;
+  visibility: hidden;
+}
+
+:is(.placeholder, .list[aria-busy]) .copy::after {
+  content: "";
+  visibility: visible;
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--line);
+  transform: translateY(-50%);
+}
+
+.list[aria-busy] .results {
+  pointer-events: none;
+}
+
+@keyframes sweep {
+  from {
+    background-position: 115% 0;
+  }
+  to {
+    background-position: -15% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone::after,
+  .selectBox[data-pending] .pickTrigger::after,
+  .selectBox[data-pending]::after {
+    animation: none !important;
+  }
+  .results.arrive {
+    animation: none;
+  }
+  .toast,
+  .menuSurface,
+  .menuSurface::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .bone::after {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* A narrow screen: the page margins, not the components */
+@media (max-width: 720px) {
+  main,
+  .foot {
+    width: calc(100% - 40px);
+  }
+  main {
+    padding-top: 32px;
+  }
+  .feed {
+    position: static;
+    margin-bottom: 24px;
+  }
+  .intro p {
+    margin-bottom: 28px;
+  }
 }
 
 /*
- * Last in the file, so it wins over the base rules. Under 560 px the rail stacks above the notes. What stays: version, date and counts on as few lines as fit,
- * and both copy actions in a row. The notes keep the full width, indented past the timeline.
+ * Last in the file, so it wins over the base rules. Under 560 px the rail stacks above the notes. What stays:
+ * version, date and counts on as few lines as fit, and both copy actions in a row. The notes keep the full width,
+ * indented past the timeline.
  */
 @container release (width < 560px) {
   .release-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 16px;
   }
   .rail {
     position: relative;
@@ -710,9 +1187,16 @@ h1.version {
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 4px;
+    margin-top: 12px;
   }
   .groups {
-    padding-left: 24px;
+    padding-left: 26px;
+  }
+}
+
+@container release (width < 560px) {
+  .release {
+    padding: 32px 0;
   }
 }

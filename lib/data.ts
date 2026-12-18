@@ -84,3 +84,10 @@ export async function getCounts(filters: Filters, surfaces: string[], draft: boo
     surfaces: Object.fromEntries(bySurface),
   };
 }
+
+/** What the toolbar fills in after it renders: counts per option and the surfaces to choose from. */
+export async function getToolbarData(filters: Filters, draft: boolean) {
+  const surfaces = await getSurfaces(draft);
+  const counts = await getCounts(filters, surfaces.map((s) => s.slug), draft);
+  return { counts, surfaces };
+}

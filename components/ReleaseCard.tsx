@@ -1,11 +1,6 @@
 import Link from "next/link";
 import type { Change, Release } from "@/lib/content";
-import {
-  formatDate,
-  groupByKind,
-  KIND_LABEL,
-  releaseMarkdown,
-} from "@/lib/kinds";
+import { formatDate, groupByKind, KIND_LABEL, releaseMarkdown } from "@/lib/kinds";
 import { CopyButton } from "./CopyButton";
 import { NoteText } from "./NoteText";
 
@@ -15,16 +10,19 @@ const FOLD_AFTER = 3;
 function Item({ change }: { change: Change }) {
   return (
     <li>
-      {change.surface && <span className="surface">{change.surface.name}</span>}
-      <NoteText text={change.text} />
+      <span className="note bone">
+        {change.surface && <span className="surface">{change.surface.name}</span>}
+        <NoteText text={change.text} />
+      </span>
     </li>
   );
 }
 
 /**
- * One release: a timeline rail on the left with its version, date, counts per kind and copy actions, and its
- * changes grouped by kind on the right. Under a search the release holds only the matches, and so does its copy.
- * The article is a size container: the layout follows the room the release has, not the screen.
+ * One release: a timeline rail with its version, date, counts per kind and copy actions, and its changes grouped
+ * by kind beside it. Under a search the release holds only the matches, and so does its copy.
+ * The article is a size container: the layout follows the room the release has, not the screen. Every piece of
+ * text carries `bone`, so while a new list loads the same boxes turn into placeholders.
  */
 export function ReleaseCard({
   release,
@@ -41,38 +39,29 @@ export function ReleaseCard({
   const groups = groupByKind(release);
   const n = release.changes.length;
   return (
-    <article
-      className={`release${latest ? " latest" : ""}`}
-      aria-labelledby={`v-${release.version}`}
-    >
+    <article className={`release${latest ? " latest" : ""}`} aria-labelledby={`v-${release.version}`}>
       <div className="release-grid">
         <header className="rail">
           <H id={`v-${release.version}`} className="version">
-            {heading === "h2" ? (
-              <Link href={`/releases/${release.version}`}>
-                {release.version}
-              </Link>
-            ) : (
-              release.version
-            )}
+            <span className="bone">
+              {heading === "h2" ? <Link href={`/releases/${release.version}`}>{release.version}</Link> : release.version}
+            </span>
             {latest && <span className="pill">Latest</span>}
           </H>
-          <time dateTime={release.date ?? undefined}>
+          <time className="bone" dateTime={release.date ?? undefined}>
             {formatDate(release.date)}
           </time>
           <ul className="counts" aria-label="Changes by kind">
             {groups.map(([kind, c]) => (
               <li key={kind} className={`kind-${kind}`}>
-                <b>{c.length}</b> {KIND_LABEL[kind].toLowerCase()}
+                <span className="bone">
+                  <b>{c.length}</b> {KIND_LABEL[kind].toLowerCase()}
+                </span>
               </li>
             ))}
           </ul>
           <div className="actions">
-            <CopyButton
-              icon="link"
-              text={`/releases/${release.version}`}
-              done={`Copied the link to ${release.version}`}
-            >
+            <CopyButton icon="link" text={`/releases/${release.version}`} done={`Copied the link to ${release.version}`}>
               Copy link
             </CopyButton>
             <CopyButton
@@ -89,17 +78,19 @@ export function ReleaseCard({
             const folded = fold && changes.length > FOLD_AFTER;
             return (
               <section key={kind} className={`group kind-${kind}`}>
-                <h3>{KIND_LABEL[kind]}</h3>
+                <h3>
+                  <span className="bone">{KIND_LABEL[kind]}</span>
+                </h3>
                 <ul>
-                  {(folded ? changes.slice(0, FOLD_AFTER) : changes).map(
-                    (c, i) => (
-                      <Item key={i} change={c} />
-                    ),
-                  )}
+                  {(folded ? changes.slice(0, FOLD_AFTER) : changes).map((c, i) => (
+                    <Item key={i} change={c} />
+                  ))}
                 </ul>
                 {folded && (
                   <details>
-                    <summary>Show all {changes.length}</summary>
+                    <summary>
+                      <span className="bone">Show all {changes.length}</span>
+                    </summary>
                     <ul>
                       {changes.slice(FOLD_AFTER).map((c, i) => (
                         <Item key={i} change={c} />

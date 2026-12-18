@@ -1,4 +1,4 @@
-import type { ChangeKind, Release } from "@/lib/content";
+import type { ChangeKind, Filters, Release } from "@/lib/content";
 
 export const KIND_LABEL: Record<ChangeKind, string> = {
   added: "Added",
@@ -10,14 +10,14 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 };
 /** The order groups, chips and counts use everywhere, so every release reads the same way. */
 export const ORDER: readonly ChangeKind[] = ["added", "improved", "changed", "fixed", "removed", "other"];
-/** Kind colors for places CSS can't reach (the share images). Same values as the stylesheet. */
+/** Kind colors for places CSS can't reach (the share images). The stylesheet's light values. */
 export const KIND_COLOR: Record<ChangeKind, string> = {
-  added: "#4ade80",
-  improved: "#60a5fa",
-  changed: "#fbbf24",
-  fixed: "#a78bfa",
-  removed: "#f87171",
-  other: "#71717a",
+  added: "#29a27e",
+  improved: "#6672dd",
+  changed: "#f25424",
+  fixed: "#8d70de",
+  removed: "#7a2340",
+  other: "#9a9ba3",
 };
 
 export function groupByKind(release: Release) {
@@ -36,4 +36,16 @@ export function releaseMarkdown(release: Release) {
     lines.push("", `### ${KIND_LABEL[kind]}`, ...changes.map((c) => `- ${c.surface ? `[${c.surface.name}] ` : ""}${c.text}`));
   }
   return lines.join("\n") + "\n";
+}
+
+/** The URL for a set of filters; page 1 unless given. */
+export function listHref(filters: Filters, change: Partial<Filters> = {}, page = 1) {
+  const f = { ...filters, ...change };
+  const q = new URLSearchParams();
+  if (f.kind) q.set("kind", f.kind);
+  if (f.surface) q.set("surface", f.surface);
+  if (f.q) q.set("q", f.q);
+  if (page > 1) q.set("page", String(page));
+  const s = q.toString();
+  return s ? `/?${s}` : "/";
 }
