@@ -3,7 +3,8 @@ import { terms } from "@/lib/content/filter";
 import type { Change, ContentSource, Filters, IndexEntry, ReadOptions, Release, Surface } from "@/lib/content/types";
 import { apiVersion, dataset, projectId, studioUrl } from "./env";
 
-const published = createClient({ projectId, dataset, apiVersion, useCdn: true, perspective: "published" });
+/** Past Sanity's CDN: the publish webhook rebuilds pages at once, and the CDN can still hold the old copy then. Next caches every read anyway. */
+const published = createClient({ projectId, dataset, apiVersion, useCdn: false, perspective: "published" });
 
 /** Drafts need a read token. Stega marks the note text so Presentation can jump from the page to the field. */
 const drafts = () =>
