@@ -2,13 +2,23 @@ import { draftMode } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { hasFilters, readFilters } from "@/lib/content";
-import { getPage, getSurfaces } from "@/lib/data";
-import { KIND_LABEL, ORDER, ReleaseCard } from "@/components/ReleaseCard";
+import { getPage, getSurfaces, getVersions } from "@/lib/data";
+import { CopyButton } from "@/components/CopyButton";
+import { ReleaseCard } from "@/components/ReleaseCard";
+import { KIND_LABEL, ORDER } from "@/lib/kinds";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <header className="intro">
+        <div className="feed">
+          <a href="/feed.xml">
+            <b>RSS</b> Feed
+          </a>
+          <CopyButton icon="link" text="/feed.xml" done="Copied the feed URL">
+            Copy feed URL
+          </CopyButton>
+        </div>
         <h1>Claude Code release notes</h1>
         <p>
           An independent study: Claude Code&apos;s public changelog, modeled and served from a headless CMS. The notes
@@ -27,9 +37,10 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const filters = readFilters(params);
   const { isEnabled: draft } = await draftMode();
-  const [{ releases: shown, page, pages, total, changes }, surfaces] = await Promise.all([
+  const [{ releases: shown, page, pages, total, changes }, surfaces, [newest]] = await Promise.all([
     getPage(filters, Number(params.page) || 1, draft),
     getSurfaces(draft),
+    getVersions(),
   ]);
 
   const href = (p: number, kind = filters.kind) => {
@@ -87,7 +98,7 @@ async function Results({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </p>
 
       {shown.map((r) => (
-        <ReleaseCard key={r.version} release={r} fold={!hasFilters(filters)} />
+        <ReleaseCard key={r.version} release={r} fold={!hasFilters(filters)} latest={r.version === newest} />
       ))}
       {!shown.length && <p className="empty">No changes match.</p>}
 

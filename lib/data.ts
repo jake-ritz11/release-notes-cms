@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { content, listPage, type Filters } from "@/lib/content";
+import { content, listPage, newestFirst, NO_FILTERS, type Filters } from "@/lib/content";
 
 /**
  * Cached reads. A CMS publish webhook calls revalidateTag("releases") so the next request sees the change.
@@ -30,6 +30,23 @@ export async function getVersions() {
   "use cache";
   cacheTag("releases");
   cacheLife("hours");
-  const index = await (await content()).index({ kind: null, surface: null, q: "" });
-  return index.map((e) => e.version);
+  const index = await (await content()).index(NO_FILTERS);
+  return index.map((e) => e.version).sort(newestFirst);
+}
+
+/** Totals for the site's share image. */
+export async function getTotals() {
+  "use cache";
+  cacheTag("releases");
+  cacheLife("hours");
+  const { total, changes } = await listPage(await content(), NO_FILTERS, 1, 1, {});
+  return { releases: total, changes };
+}
+
+/** The newest releases with all their changes, for the feed. */
+export async function getLatest(count: number) {
+  "use cache";
+  cacheTag("releases");
+  cacheLife("hours");
+  return (await listPage(await content(), NO_FILTERS, 1, count, {})).releases;
 }

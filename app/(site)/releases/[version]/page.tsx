@@ -15,14 +15,14 @@ export async function generateMetadata({ params }: PageProps<"/releases/[version
 
 export default async function ReleasePage({ params }: PageProps<"/releases/[version]">) {
   const { version } = await params;
-  const release = await getRelease(version, (await draftMode()).isEnabled);
+  const [release, [newest]] = await Promise.all([getRelease(version, (await draftMode()).isEnabled), getVersions()]);
   if (!release) notFound();
   return (
     <main>
       <p className="back">
         <Link href="/">← All releases</Link>
       </p>
-      <ReleaseCard release={release} heading="h1" />
+      <ReleaseCard release={release} heading="h1" latest={version === newest} />
     </main>
   );
 }

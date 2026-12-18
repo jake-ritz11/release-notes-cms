@@ -1,16 +1,11 @@
 import Link from "next/link";
-import { CHANGE_KINDS, type Change, type Release } from "@/lib/content";
+import type { Change, Release } from "@/lib/content";
+import { formatDate, groupByKind, KIND_LABEL, releaseMarkdown } from "@/lib/kinds";
+import { CopyButton } from "./CopyButton";
 import { NoteText } from "./NoteText";
 
-export const KIND_LABEL = { added: "Added", improved: "Improved", changed: "Changed", fixed: "Fixed", removed: "Removed", other: "Other" };
-export const ORDER = ["added", "improved", "changed", "fixed", "removed", "other"] as const satisfies readonly (typeof CHANGE_KINDS)[number][];
 /** On the list, a group longer than this shows its first few and folds the rest. */
 const FOLD_AFTER = 3;
-
-export function formatDate(iso: string | null) {
-  if (!iso) return "Date not listed";
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-}
 
 function Item({ change }: { change: Change }) {
   return (
@@ -22,17 +17,29 @@ function Item({ change }: { change: Change }) {
 }
 
 /**
- * One release: version, date and counts per kind in a rail on the left, its changes grouped by kind on the
- * right in a fixed order so every release reads the same way.
+ * One release: a timeline rail on the left with its version, date, counts per kind and copy actions, and its
+ * changes grouped by kind on the right. Under a search the release holds only the matches, and so does its copy.
  */
-export function ReleaseCard({ release, heading = "h2", fold = false }: { release: Release; heading?: "h1" | "h2"; fold?: boolean }) {
+export function ReleaseCard({
+  release,
+  heading = "h2",
+  fold = false,
+  latest = false,
+}: {
+  release: Release;
+  heading?: "h1" | "h2";
+  fold?: boolean;
+  latest?: boolean;
+}) {
   const H = heading;
-  const groups = ORDER.map((kind) => [kind, release.changes.filter((c) => c.kind === kind)] as const).filter(([, c]) => c.length);
+  const groups = groupByKind(release);
+  const n = release.changes.length;
   return (
-    <article className="release" aria-labelledby={`v-${release.version}`}>
+    <article className={`release${latest ? " latest" : ""}`} aria-labelledby={`v-${release.version}`}>
       <header className="rail">
         <H id={`v-${release.version}`} className="version">
           {heading === "h2" ? <Link href={`/releases/${release.version}`}>{release.version}</Link> : release.version}
+          {latest && <span className="pill">Latest</span>}
         </H>
         <time dateTime={release.date ?? undefined}>{formatDate(release.date)}</time>
         <ul className="counts" aria-label="Changes by kind">
@@ -42,6 +49,18 @@ export function ReleaseCard({ release, heading = "h2", fold = false }: { release
             </li>
           ))}
         </ul>
+        <div className="actions">
+          <CopyButton icon="link" text={`/releases/${release.version}`} done={`Copied the link to ${release.version}`}>
+            Copy link
+          </CopyButton>
+          <CopyButton
+            icon="doc"
+            text={releaseMarkdown(release)}
+            done={`Copied ${release.version} as Markdown · ${n} ${n === 1 ? "change" : "changes"}`}
+          >
+            Copy as Markdown
+          </CopyButton>
+        </div>
       </header>
       <div className="groups">
         {groups.map(([kind, changes]) => {
