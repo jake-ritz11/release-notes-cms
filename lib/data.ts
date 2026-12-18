@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { content, listPage, newestFirst, NO_FILTERS, type Filters } from "@/lib/content";
 
 /**
- * Cached reads. A CMS publish webhook calls revalidateTag("releases") so the next request sees the change.
+ * Cached reads. The publish webhook expires the "releases" tag, so the next request sees the change.
  * Callers read draftMode() outside these and pass it in; in draft mode Next skips the cache.
  */
 export async function getPage(filters: Filters, page: number, draft: boolean) {
